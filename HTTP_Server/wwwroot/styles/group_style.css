@@ -1,10 +1,41 @@
-{
-  "exclude": [
-    "**/bin",
-    "**/bower_components",
-    "**/jspm_packages",
-    "**/node_modules",
-    "**/obj",
-    "**/platforms"
-  ]
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f4f6f9;
+}
+
+header {
+    background: #222;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+nav a {
+    color: #ddd;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+    nav a:hover {
+        color: white;
+    }
+
+main {
+    padding: 40px;
+}
+
+ul {
+    max-width: 400px;
+    margin: auto;
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: white;
+    margin: 10px 0;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
 }

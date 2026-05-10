@@ -1,10 +1,11 @@
-{
-  "exclude": [
-    "**/bin",
-    "**/bower_components",
-    "**/jspm_packages",
-    "**/node_modules",
-    "**/obj",
-    "**/platforms"
-  ]
+body {
+    font-family: Arial;
+    background: #111;
+    color: white;
+    text-align: center;
+    padding-top: 100px;
+}
+
+a {
+    color: #00bfff;
 }
