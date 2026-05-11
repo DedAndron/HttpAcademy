@@ -34,16 +34,48 @@ namespace HTTP_Server
                                 Console.WriteLine($"QUERY PARAMS : {queryString["login"]} {queryString["pwd"]}");
                             }
                         }
-                        string page = GetPageName(param);
-                        string path = Path.Combine(AppContext.BaseDirectory, "wwwroot", "pages", page);
-                        string html = await File.ReadAllTextAsync(path);
-                        byte[] bytes = Encoding.UTF8.GetBytes(html);
-                        res.ContentLength64 = bytes.Length;
-                        res.ContentType = "text/html; charset=utf-8";
-                        res.StatusCode = 200;
-                        using (Stream stream = res.OutputStream)
+                        string root = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+
+                        string requestedFile = param.TrimStart('/');
+
+                        if (string.IsNullOrEmpty(requestedFile))
                         {
-                            stream.Write(bytes, 0, bytes.Length);
+                            requestedFile = "pages/index.html";
+                        }
+
+                        string fullPath = Path.Combine(root, requestedFile);
+
+                        if (!File.Exists(fullPath))
+                        {
+                            string page = GetPageName(param);
+                            fullPath = Path.Combine(root, "pages", page);
+                        }
+
+                        if (File.Exists(fullPath))
+                        {
+                            byte[] bytes = await File.ReadAllBytesAsync(fullPath);
+
+                            string extension = Path.GetExtension(fullPath);
+
+                            res.ContentType = extension switch
+                            {
+                                ".html" => "text/html; charset=utf-8",
+                                ".css" => "text/css",
+                                ".js" => "application/javascript",
+                                ".png" => "image/png",
+                                ".jpg" => "image/jpeg",
+                                _ => "application/octet-stream"
+                            };
+
+                            res.ContentLength64 = bytes.Length;
+                            res.StatusCode = 200;
+
+                            using Stream stream = res.OutputStream;
+                            await stream.WriteAsync(bytes);
+                        }
+                        else
+                        {
+                            res.StatusCode = 404;
                         }
                     }
                 }
