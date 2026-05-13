@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация</title>
+    <link rel="stylesheet" href="../styles/regist_style.css" />
+</head>
+<body>
+    <header>
+        <h1>Регистрация</h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/about">О нас</a>
+            <a href="/contacts">Контакты</a>
+            <a href="/groups">Группы</a>
+            <a href="/regist">Регистрация</a>
+        </nav>
+    </header>
+    <main>
+        <form method="POST" action="/register">
+            <input type="text" name="login" placeholder="Логин" />
+            <input type="email" name="email" placeholder="Email" />
+            <input type="password" name="password" placeholder="Пароль" />
+            <button type="submit">Регистрация</button>
+        </form>
+    </main>
+</body>
+</html>

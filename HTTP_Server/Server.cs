@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Net.Mail;
 using System.Text;
+using System.Web;
 
 namespace HTTP_Server
 {
@@ -78,6 +80,67 @@ namespace HTTP_Server
                             res.StatusCode = 404;
                         }
                     }
+                    if (req.HttpMethod == "POST" && req.Url.AbsolutePath == "/regist")
+                    {
+                        string root = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+                        using StreamReader reader = new StreamReader(req.InputStream);
+
+                        string formData = await reader.ReadToEndAsync();
+
+                        var parsed = HttpUtility.ParseQueryString(formData);
+
+                        string login = parsed["login"];
+                        string email = parsed["email"];
+                        string password = parsed["password"];
+
+                        bool success = false;
+
+                        if (password.Length >= 6 &&
+                            email.Contains("@") &&
+                            login.Length >= 3)
+                        {
+                            success = true;
+                        }
+
+                        if (success)
+                        {
+                            MailMessage mail = new MailMessage();
+
+                            mail.From = new MailAddress("zaharzecev@gmail.com");
+
+                            mail.To.Add(email);
+
+                            mail.Subject = "Регистрация успешна";
+
+                            mail.Body =
+                            $@"Здравствуйте, {login}!
+
+                            Вы успешно зарегистрировались.";
+
+                            SmtpClient smtp = new SmtpClient("smtp.gmail.com", 587);
+
+                            smtp.Credentials = new NetworkCredential(
+                                "zaharzecev@gmail.com",
+                                "uymtmvuszoeosruy"
+                            );
+
+                            smtp.EnableSsl = true;
+                             
+                            string successPage = Path.Combine(root, "pages", "regist-success.html");
+                            if (File.Exists(successPage))
+                            {
+                                byte[] bytes = await File.ReadAllBytesAsync(successPage);
+                                res.ContentType = "text/html; charset=utf-8";
+                                res.ContentLength64 = bytes.Length;
+                                using Stream stream = res.OutputStream;
+                                await stream.WriteAsync(bytes);
+                            }
+
+                            await smtp.SendMailAsync(mail);
+                            
+                            res.StatusCode = 200;
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -93,6 +156,8 @@ namespace HTTP_Server
                 "/about" => "about.html",
                 "/groups/students" => "students.html",
                 "/groups" => "group.html",
+                "/regist" => "regist.html",
+                "/regist-success" => "regist-success.html",
                 "/" => "index.html",
                 _ => "notfound.html"
             };
